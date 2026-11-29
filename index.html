@@ -624,7 +624,7 @@ footer{padding-block:40px;color:var(--muted);font-size:.9rem}
 
 <footer>
   <div class="wrap prose">
-    <p>נבנה באהבה לאוסנת, כדי שתבוא לקולנוע מוכנה. התוכן מבוסס על מה שקרה בפועל בסרטים ובסדרות ועל מה שמארוול הודיעה רשמית, בלי ניחושים ושמועות. התמונות נטענות מוויקיפדיה. אם תמונה לא נטענה, זה בגלל החיבור, לא בגלל תאנוס.</p>
+    <p>נבנה באהבה לאוסנת, כדי שתבוא לקולנוע מוכנה. התוכן מבוסס על מה שקרה בפועל בסרטים ובסדרות ועל מה שמארוול הודיעה רשמית, בלי ניחושים ושמועות. התמונות מוויקיפדיה.</p>
   </div>
 </footer>
 
@@ -656,6 +656,20 @@ footer{padding-block:40px;color:var(--muted);font-size:.9rem}
     var label = alt ? (alt.querySelector("h4,b") || {}).textContent : el.dataset.wiki;
     el.innerHTML = '<div class="ph">' + (label || el.dataset.wiki) + '</div>';
   });
+  function put(e, src){
+    var img = new Image();
+    img.alt = e.dataset.wiki; img.referrerPolicy = "no-referrer"; img.decoding = "async";
+    img.style.position = "absolute"; img.style.inset = "0";
+    img.onerror = function(){ img.remove(); };
+    img.src = src;
+    e.appendChild(img);
+  }
+  var local = window.LOCAL_IMAGES;
+  if (local) { els.forEach(function(e){ if (local[e.dataset.wiki]) put(e, local[e.dataset.wiki]); }); return; }
+  fetch("images/manifest.json").then(function(r){ if(!r.ok) throw 0; return r.json(); })
+    .then(function(m){ els.forEach(function(e){ if (m[e.dataset.wiki]) put(e, m[e.dataset.wiki]); }); })
+    .catch(fromWikipedia);
+  function fromWikipedia(){
   var titles = Array.from(new Set(els.map(function(e){return e.dataset.wiki;})));
   var chunks = [];
   for (var i=0;i<titles.length;i+=45) chunks.push(titles.slice(i,i+45));
@@ -671,17 +685,11 @@ footer{padding-block:40px;color:var(--muted);font-size:.9rem}
       chunk.forEach(function(t){
         var src = byTitle[map[t]];
         if(!src) return;
-        els.filter(function(e){return e.dataset.wiki===t;}).forEach(function(e){
-          var img = new Image();
-          img.alt = t; img.referrerPolicy = "no-referrer"; img.decoding = "async";
-          img.style.position = "absolute"; img.style.inset = "0";
-          img.onerror = function(){ img.remove(); };
-          img.src = src;
-          e.appendChild(img);
-        });
+        els.filter(function(e){return e.dataset.wiki===t;}).forEach(function(e){ put(e, src); });
       });
     }).catch(function(){});
   });
+  }
 })();
 
 /* ---------- watch plan (local only) ---------- */
