@@ -1,0 +1,92 @@
+name: Deploy to Firebase Hosting
+
+# Publishes to https://osnat-doomsday.web.app (a separate site inside the
+# existing Firebase project "osnat-flowers"; the flowers site is never touched).
+# Needs the repository secret FIREBASE_SERVICE_ACCOUNT (service-account JSON).
+
+on:
+  push:
+    branches: [main, claude/mcu-prep-site-wife-hw2e2m]
+  workflow_run:
+    workflows: ["Fetch images"]
+    types: [completed]
+  workflow_dispatch:
+
+concurrency:
+  group: firebase
+  cancel-in-progress: true
+
+env:
+  PROJECT: osnat-flowers
+  SITE: osnat-doomsday
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the secret is set
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$SA" ]; then
+            echo "::error::Add the repository secret FIREBASE_SERVICE_ACCOUNT first"; exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/mcu-prep-site-wife-hw2e2m
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepare files
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          mkdir -p public
+          cp -r index.html images public/
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          cat > firebase.json <<JSON
+          { "hosting": { "site": "$SITE", "public": "public",
+            "headers": [ { "source": "**/*.html", "headers": [ { "key": "Cache-Control", "value": "no-cache" } ] } ] } }
+          JSON
+      - name: Create the site if needed, then deploy
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+        run: |
+          npx -y firebase-tools@13.29.0 hosting:sites:get "$SITE" --project "$PROJECT" \
+            || npx -y firebase-tools@13.29.0 hosting:sites:create "$SITE" --project "$PROJECT"
+          npx -y firebase-tools@13.29.0 deploy --only hosting --project "$PROJECT" --non-interactive -m "Deploy ${GITHUB_SHA::7}"
+      - name: Remove key file
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json"
+
+  verify:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Open the live site in a real browser
+        run: |
+          pip install -q playwright==1.47.0
+          python -m playwright install --with-deps chromium > /dev/null
+          cat > check.py <<'PY'
+          import sys
+          from playwright.sync_api import sync_playwright
+          url = "https://osnat-doomsday.web.app/"
+          with sync_playwright() as p:
+              b = p.chromium.launch()
+              pg = b.new_page(viewport={"width": 390, "height": 900})
+              errors = []
+              pg.on("pageerror", lambda e: errors.append(str(e)))
+              pg.goto(url, wait_until="networkidle", timeout=90000)
+              pg.wait_for_timeout(4000)
+              r = pg.evaluate("""() => { const a=[...document.querySelectorAll('[data-wiki] img')];
+                return {title: document.title, slots: document.querySelectorAll('[data-wiki]').length,
+                        loaded: a.filter(i => i.complete && i.naturalWidth > 0).length,
+                        overflow: document.documentElement.scrollWidth - innerWidth} }""")
+              print("RESULT", url, r, "errors:", errors)
+              b.close()
+          sys.exit(0 if r["loaded"] >= 85 and not errors else 1)
+          PY
+          python check.py
