@@ -1,8 +1,8 @@
 name: Deploy to Firebase Hosting
 
-# Publishes to https://osnat-doomsday.web.app (a separate site inside the
-# existing Firebase project "osnat-flowers"; the flowers site is never touched).
-# Needs the repository secret FIREBASE_SERVICE_ACCOUNT (service-account JSON).
+# Publishes to https://<project-id>.web.app of its own Firebase project.
+# The project is taken from the repository secret FIREBASE_SERVICE_ACCOUNT
+# (the service-account JSON downloaded from that project).
 
 on:
   push:
@@ -16,13 +16,11 @@ concurrency:
   group: firebase
   cancel-in-progress: true
 
-env:
-  PROJECT: osnat-flowers
-  SITE: osnat-doomsday
-
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    outputs:
+      url: ${{ steps.prep.outputs.url }}
     steps:
       - name: Check the secret is set
         env:
@@ -38,22 +36,25 @@ jobs:
         with:
           node-version: 22
       - name: Prepare files
+        id: prep
         env:
           SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: |
           mkdir -p public
           cp -r index.html images public/
           printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          PROJECT=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['project_id'])" "$RUNNER_TEMP/sa.json")
+          echo "PROJECT=$PROJECT" >> "$GITHUB_ENV"
+          echo "url=https://$PROJECT.web.app/" >> "$GITHUB_OUTPUT"
+          echo "Deploying to https://$PROJECT.web.app/"
           cat > firebase.json <<JSON
-          { "hosting": { "site": "$SITE", "public": "public",
+          { "hosting": { "public": "public",
             "headers": [ { "source": "**/*.html", "headers": [ { "key": "Cache-Control", "value": "no-cache" } ] } ] } }
           JSON
-      - name: Create the site if needed, then deploy
+      - name: Deploy
         env:
           GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
         run: |
-          npx -y firebase-tools@13.29.0 hosting:sites:get "$SITE" --project "$PROJECT" \
-            || npx -y firebase-tools@13.29.0 hosting:sites:create "$SITE" --project "$PROJECT"
           npx -y firebase-tools@13.29.0 deploy --only hosting --project "$PROJECT" --non-interactive -m "Deploy ${GITHUB_SHA::7}"
       - name: Remove key file
         if: always()
@@ -73,7 +74,7 @@ jobs:
           cat > check.py <<'PY'
           import sys
           from playwright.sync_api import sync_playwright
-          url = "https://osnat-doomsday.web.app/"
+          url = sys.argv[1]
           with sync_playwright() as p:
               b = p.chromium.launch()
               pg = b.new_page(viewport={"width": 390, "height": 900})
@@ -89,4 +90,4 @@ jobs:
               b.close()
           sys.exit(0 if r["loaded"] >= 85 and not errors else 1)
           PY
-          python check.py
+          python check.py "${{ needs.deploy.outputs.url }}"
