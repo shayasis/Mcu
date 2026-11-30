@@ -1,0 +1,76 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main, claude/mcu-prep-site-wife-hw2e2m]
+  workflow_run:
+    workflows: ["Fetch images"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/mcu-prep-site-wife-hw2e2m
+      - name: Publish to gh-pages branch
+        run: |
+          mkdir -p site
+          cp -r index.html images site/
+          touch site/.nojekyll
+          cd site
+          git init -q -b gh-pages
+          git add -A
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -qm "Deploy ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
+
+  verify:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait for the site to be live
+        run: |
+          for i in $(seq 1 40); do
+            code=$(curl -s -o /dev/null -w "%{http_code}" https://shayasis.github.io/Mcu/images/manifest.json)
+            echo "try $i: $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 15
+          done
+          exit 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Open the site in a real browser and count rendered images
+        run: |
+          pip install -q playwright==1.47.0
+          python -m playwright install --with-deps chromium > /dev/null
+          cat > check.py <<'PY'
+          import sys
+          from playwright.sync_api import sync_playwright
+          url = "https://shayasis.github.io/Mcu/"
+          with sync_playwright() as p:
+              b = p.chromium.launch()
+              pg = b.new_page(viewport={"width": 390, "height": 900})
+              errors = []
+              pg.on("pageerror", lambda e: errors.append(str(e)))
+              pg.goto(url, wait_until="networkidle", timeout=90000)
+              pg.wait_for_timeout(4000)
+              r = pg.evaluate("""() => { const a=[...document.querySelectorAll('[data-wiki] img')];
+                return {title: document.title, slots: document.querySelectorAll('[data-wiki]').length,
+                        loaded: a.filter(i => i.complete && i.naturalWidth > 0).length,
+                        local: a.filter(i => i.src.includes('/Mcu/images/')).length,
+                        overflow: document.documentElement.scrollWidth - innerWidth} }""")
+              print("RESULT", r, "errors:", errors)
+              b.close()
+          sys.exit(0 if r["loaded"] >= 85 and not errors else 1)
+          PY
+          python check.py
