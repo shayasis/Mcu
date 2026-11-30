@@ -1,0 +1,797 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>הקורס של אוסנת לדומסדיי</title>
+<meta name="description" content="מדריך חמוד ועובדתי לכל ה-MCU, ספיידרמן, אקס-מן והמולטיברס - לקראת הנוקמים: דומסדיי">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Secular+One&family=Rubik:wght@400;500;700;800&display=swap">
+<style>
+/* Layout: comic-book "study notebook" - one reading column, poster shelves that scroll sideways, sticky chapter nav */
+:root{
+  --bg:#F4F3FA; --paper:#FFFFFF; --ink:#1C1936; --muted:#5D5A7A; --line:#DCD9EC;
+  --red:#D9304A; --yellow:#FFC23D; --doom:#2C7A57; --blue:#3B5BDB; --soft:#ECEAF7;
+  --shadow:4px 4px 0 var(--ink);
+  --f-display:"Secular One","Rubik",system-ui,sans-serif;
+  --f-body:"Rubik",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#14122A; --paper:#1F1C3A; --ink:#F1EFFF; --muted:#ADA9D0; --line:#36325C;
+  --red:#FF5C73; --yellow:#FFCE5C; --doom:#4CC08C; --blue:#7C95FF; --soft:#272350;
+  --shadow:4px 4px 0 #000; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14122A; --paper:#1F1C3A; --ink:#F1EFFF; --muted:#ADA9D0; --line:#36325C;
+  --red:#FF5C73; --yellow:#FFCE5C; --doom:#4CC08C; --blue:#7C95FF; --soft:#272350;
+  --shadow:4px 4px 0 #000; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.7;
+  background-image:radial-gradient(var(--line) 1px,transparent 1.2px);background-size:18px 18px}
+img{max-width:100%}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;line-height:1.2;text-wrap:balance;margin:0}
+h2{font-size:clamp(1.8rem,4.5vw,2.6rem)}
+h3{font-size:1.3rem}
+p{margin:0}
+a{color:var(--blue)}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.prose{max-width:68ch;display:grid;gap:14px}
+
+/* nav */
+nav.chapters{position:sticky;top:0;z-index:20;background:var(--ink);color:var(--bg)}
+nav.chapters .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:8px;scrollbar-width:none}
+nav.chapters a{color:var(--bg);text-decoration:none;white-space:nowrap;font-weight:500;font-size:.92rem;padding:4px 12px;border-radius:999px}
+nav.chapters a:hover,nav.chapters a:focus-visible{background:var(--yellow);color:#1C1936;outline:none}
+
+/* hero */
+.hero{background:var(--red);color:#fff;border-bottom:4px solid var(--ink);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.18) 2px,transparent 2.5px);background-size:14px 14px;pointer-events:none}
+.hero .wrap{position:relative;z-index:1;padding-block:48px 40px;display:grid;gap:18px}
+.hero h1{font-size:clamp(2.3rem,7vw,4.4rem)}
+.hero h1 span{background:var(--yellow);color:#1C1936;padding:0 .2em;border-radius:6px;box-shadow:4px 4px 0 #1C1936;display:inline-block;transform:rotate(-1.5deg)}
+.hero p.lead{font-size:1.2rem;max-width:58ch}
+.countdown{display:flex;gap:10px;flex-wrap:wrap}
+.cd{background:#fff;color:#1C1936;border:3px solid #1C1936;border-radius:12px;padding:8px 14px;min-width:84px;text-align:center;box-shadow:4px 4px 0 #1C1936}
+.cd b{display:block;font-family:var(--f-display);font-size:2rem;line-height:1;font-variant-numeric:tabular-nums}
+.cd small{font-size:.8rem}
+.hero .note{font-size:.95rem;opacity:.95}
+
+section{padding-block:56px;border-bottom:2px dashed var(--line)}
+.sec-head{display:grid;gap:8px;margin-bottom:24px}
+.eyebrow{font-weight:700;color:var(--red);letter-spacing:.04em;font-size:.95rem}
+
+/* bubbles */
+.bubble{background:var(--paper);border:3px solid var(--ink);border-radius:18px;padding:16px 20px;box-shadow:var(--shadow);position:relative;max-width:68ch}
+.bubble.yellow{background:var(--yellow);color:#1C1936}
+.bubble.wake{background:var(--soft)}
+.bubble strong{font-weight:800}
+
+/* glossary */
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.term{background:var(--paper);border:2px solid var(--ink);border-radius:14px;padding:14px 16px;display:grid;gap:6px;align-content:start}
+.term h3{font-size:1.15rem;color:var(--red)}
+.term p{font-size:.95rem;color:var(--muted)}
+
+/* poster shelf */
+.shelf-title{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:26px 0 12px}
+.shelf-title h3{font-size:1.4rem}
+.shelf-title small{color:var(--muted)}
+.shelf{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(200px,230px);gap:16px;overflow-x:auto;padding:4px 4px 18px;scroll-snap-type:x mandatory}
+.card{scroll-snap-align:start;background:var(--paper);border:2px solid var(--ink);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow);min-width:0}
+.pic{aspect-ratio:2/3;background:var(--soft);position:relative;overflow:hidden;display:grid;place-items:center}
+.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.pic .ph{font-family:var(--f-display);font-size:1.25rem;text-align:center;padding:12px;color:var(--muted)}
+.card .body{padding:12px 14px 14px;display:grid;gap:6px;align-content:start}
+.card h4{margin:0;font-size:1.02rem;font-weight:700;line-height:1.3}
+.card .yr{font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.card p{font-size:.9rem;line-height:1.55}
+.tag{justify-self:start;font-size:.72rem;font-weight:700;padding:2px 9px;border-radius:999px;border:1.5px solid var(--ink)}
+.tag.must{background:var(--red);color:#fff;border-color:var(--red)}
+.tag.good{background:var(--yellow);color:#1C1936;border-color:var(--yellow)}
+.tag.skip{background:transparent;color:var(--muted);border-color:var(--line)}
+
+/* stones */
+.stones{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.stone{border:2px solid var(--ink);border-radius:12px;padding:12px;background:var(--paper);display:grid;gap:4px}
+.stone i{display:block;width:26px;height:26px;border-radius:50%;border:2px solid var(--ink)}
+.stone b{font-size:1rem}
+.stone span{font-size:.85rem;color:var(--muted)}
+
+/* story steps */
+.steps{display:grid;gap:14px;max-width:72ch;counter-reset:s}
+.step{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start}
+.step::before{counter-increment:s;content:counter(s);font-family:var(--f-display);font-size:1.3rem;width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center}
+.step div{min-width:0}
+
+/* universes map */
+.uni-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+.uni{background:var(--paper);border:3px solid var(--ink);border-radius:20px;padding:18px;display:grid;gap:10px;align-content:start;box-shadow:var(--shadow)}
+.uni .code{font-family:var(--f-display);font-size:1rem;display:inline-block;justify-self:start;padding:2px 12px;border-radius:999px;color:#fff}
+.uni h3{font-size:1.35rem}
+.uni p{font-size:.95rem}
+.uni ul{margin:0;padding-inline-start:20px;font-size:.92rem;color:var(--muted)}
+.diagram{overflow-x:auto;margin:10px 0 28px;background:var(--paper);border:2px solid var(--ink);border-radius:18px;padding:12px}
+.diagram svg{display:block;min-width:640px;width:100%;height:auto}
+
+/* people */
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.person{background:var(--paper);border:2px solid var(--ink);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.person .pic{aspect-ratio:1/1}
+.person .body{padding:10px 12px;display:grid;gap:2px}
+.person b{font-size:.98rem;line-height:1.3}
+.person span{font-size:.8rem;color:var(--muted);line-height:1.4}
+.group-label{font-family:var(--f-display);font-size:1.2rem;margin:26px 0 10px;display:flex;gap:10px;align-items:center}
+.group-label::before{content:"";width:14px;height:14px;border-radius:4px;background:var(--c,var(--red));border:2px solid var(--ink)}
+
+/* trailer facts */
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.fact{background:var(--paper);border:2px solid var(--ink);border-radius:14px;padding:14px 16px;display:grid;gap:6px}
+.fact b{color:var(--doom)}
+
+/* watch list */
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.plan-col{background:var(--paper);border:3px solid var(--ink);border-radius:18px;padding:18px;display:grid;gap:10px;align-content:start}
+.plan-col h3{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.plan-col h3 small{font-family:var(--f-body);font-size:.85rem;color:var(--muted)}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;cursor:pointer}
+.check:hover{background:var(--soft)}
+.check input{width:20px;height:20px;margin-top:4px;accent-color:var(--red);flex:none}
+.check span{min-width:0}
+.check em{display:block;font-style:normal;font-size:.85rem;color:var(--muted)}
+.check input:checked + span{text-decoration:line-through;opacity:.6}
+.progress{height:14px;border-radius:999px;border:2px solid var(--ink);background:var(--soft);overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:var(--doom);transition:width .3s}
+
+/* quiz */
+.quiz{display:grid;gap:16px;max-width:760px}
+.q{background:var(--paper);border:2px solid var(--ink);border-radius:14px;padding:16px;display:grid;gap:10px}
+.q .opts{display:flex;flex-wrap:wrap;gap:8px}
+.q button{font:inherit;font-size:.95rem;padding:7px 14px;border-radius:999px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.q button:hover:not(:disabled){background:var(--yellow);color:#1C1936}
+.q button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.q button.right{background:var(--doom);color:#fff;border-color:var(--doom)}
+.q button.wrong{background:var(--red);color:#fff;border-color:var(--red)}
+.q .why{font-size:.9rem;color:var(--muted)}
+.score{font-family:var(--f-display);font-size:1.5rem}
+
+/* wake toast */
+.toast{position:fixed;z-index:50;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));margin-inline:auto;max-width:420px;
+  background:var(--yellow);color:#1C1936;border:3px solid #1C1936;border-radius:18px;padding:16px 18px;box-shadow:6px 6px 0 #1C1936;display:grid;gap:10px;
+  transform:translateY(160%);transition:transform .35s cubic-bezier(.2,1.4,.4,1)}
+.toast.show{transform:translateY(0)}
+.toast b{font-family:var(--f-display);font-size:1.35rem;font-weight:400}
+.toast button{justify-self:start;font:inherit;font-weight:700;padding:6px 16px;border-radius:999px;border:2px solid #1C1936;background:#fff;color:#1C1936;cursor:pointer}
+.zzz{display:inline-block;animation:float 1.6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-6px) rotate(-6deg)}}
+
+footer{padding-block:40px;color:var(--muted);font-size:.9rem}
+.small{font-size:.88rem;color:var(--muted)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;align-items:start}
+.two > *{min-width:0}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>אוסנת, יש לך <span>שבועיים</span> להציל את היקום</h1>
+    <p class="lead">הנוקמים: דומסדיי (Avengers: Doomsday) יוצא לקולנוע ב-18 בדצמבר 2026. זה הקורס המזורז שלך: כל מה שקרה בסרטים ובסדרות, רק עובדות מהמסך, בלי תאוריות של מעריצים. מבטיחים שיהיה כיף, ואם תירדמי באמצע, נעיר אותך.</p>
+    <div class="countdown" aria-label="ספירה לאחור לבכורה">
+      <div class="cd"><b id="cd-d">--</b><small>ימים</small></div>
+      <div class="cd"><b id="cd-h">--</b><small>שעות</small></div>
+      <div class="cd"><b id="cd-m">--</b><small>דקות</small></div>
+    </div>
+    <p class="note">טיפ: בכל כרטיס יש תגית. <b>חובה</b> = לראות לפני הסרט. <b>מומלץ</b> = יעזור להבין. <b>אפשר לדלג</b> = מספיק לקרוא את התקציר כאן.</p>
+  </div>
+</header>
+
+<nav class="chapters" aria-label="פרקים">
+  <div class="wrap">
+    <a href="#basics">מילון</a>
+    <a href="#infinity">סאגת האינסוף</a>
+    <a href="#endgame">הסנאפ</a>
+    <a href="#multiverse">סאגת המולטיברס</a>
+    <a href="#universes">היקומים</a>
+    <a href="#spiderman">ספיידרמן</a>
+    <a href="#xmen">אקס-מן</a>
+    <a href="#doomsday">דומסדיי</a>
+    <a href="#plan">תוכנית צפייה</a>
+    <a href="#quiz">מבחן</a>
+  </div>
+</nav>
+
+<main>
+
+<!-- ============ BASICS ============ -->
+<section id="basics" data-wake>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">פרק 0 · לפני שמתחילים</span>
+      <h2>מילון מושגים לשורדת</h2>
+    </div>
+    <div class="bubble yellow" style="margin-bottom:24px">
+      <p><strong>MCU</strong> (Marvel Cinematic Universe) זה "היקום הקולנועי של מארוול": סדרה של כ-38 סרטים וכ-20 סדרות שכולם מתרחשים באותו עולם ומתחברים זה לזה, מאז איירון מן (2008). דומסדיי הוא הסרט הגדול שאמור לחבר הכול. הרבה ממה שתראי בו מגיע גם מסרטים שלא היו חלק מה-MCU במקור (אקס-מן של פוקס, ספיידרמן של טובי מגווייר ושל אנדרו גארפילד), כי עכשיו היקומים נפגשים.</p>
+    </div>
+    <div class="gloss">
+      <div class="term"><h3>אבני האינסוף</h3><p>שש אבנים שנוצרו במפץ הגדול. כל אחת שולטת בכוח אחר של המציאות. מי שאוסף את כולן יכול לעשות כל דבר בנקישת אצבע.</p></div>
+      <div class="term"><h3>הסנאפ (ה"בליפ")</h3><p>הנקישה של תאנוס ב"מלחמת האינסוף" שהעלימה חצי מכל היצורים ביקום. הם חזרו אחרי 5 שנים ב"סוף המשחק". את התקופה הזאת קוראים "הבליפ".</p></div>
+      <div class="term"><h3>מולטיברס</h3><p>אינסוף יקומים מקבילים. בכל אחד יש גרסה אחרת של המציאות ושל הדמויות. היקום "שלנו" ב-MCU נקרא <b>Earth-616</b>.</p></div>
+      <div class="term"><h3>וריאנט</h3><p>גרסה של אותה דמות מיקום אחר. למשל, שלושה ספיידרמנים שונים מיקומים שונים. כולם פיטר פארקר, אבל לא אותו אדם.</p></div>
+      <div class="term"><h3>TVA</h3><p>"רשות השונות בזמן": משרד ביורוקרטי מחוץ לזמן ששמר שהמציאות תישאר בקו זמן אחד. הוצג בסדרה "לוקי".</p></div>
+      <div class="term"><h3>אינקורז'ן (התנגשות)</h3><p>כשיקום אחד "מתנגש" ביקום אחר, ושניהם נהרסים. הוסבר ב"דוקטור סטריינג' במולטיברס של הטירוף". מושג חשוב מאוד לקראת דומסדיי.</p></div>
+      <div class="term"><h3>מוטנטים</h3><p>אנשים שנולדו עם גן שנותן להם כוחות (בניגוד לאנשים שקיבלו כוחות מתאונה או מסרום). האקס-מן הם צוות של מוטנטים.</p></div>
+      <div class="term"><h3>סצנות אחרי הקרדיטים</h3><p>חוק ברזל: לא קמים מהכיסא כשהסרט נגמר. במארוול יש כמעט תמיד סצנה אחת או שתיים בסוף, והן רומזות על הסרט הבא.</p></div>
+    </div>
+
+    <h3 style="margin:34px 0 14px">שש אבני האינסוף ואיפה הן הופיעו</h3>
+    <div class="stones">
+      <div class="stone"><i style="background:#3B7BFF"></i><b>אבן החלל</b><span>בתוך הטסרקט (הקובייה הכחולה). קפטן אמריקה 1, הנוקמים</span></div>
+      <div class="stone"><i style="background:#E8323C"></i><b>אבן המציאות</b><span>האית'ר, נוזל אדום. ת'ור: העולם האפל</span></div>
+      <div class="stone"><i style="background:#9B4DFF"></i><b>אבן הכוח</b><span>בתוך כדור על כוכב מורג. שומרי הגלקסיה</span></div>
+      <div class="stone"><i style="background:#FFC83D"></i><b>אבן התודעה</b><span>בשרביט של לוקי, ואחר כך במצח של וויז'ן</span></div>
+      <div class="stone"><i style="background:#2DBE6C"></i><b>אבן הזמן</b><span>בתליון של דוקטור סטריינג'</span></div>
+      <div class="stone"><i style="background:#FF8A2B"></i><b>אבן הנשמה</b><span>על כוכב וורמיר. כדי לקבל אותה מקריבים את מי שאוהבים</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ INFINITY SAGA ============ -->
+<section id="infinity" data-wake>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">פרק 1 · 2008 עד 2019</span>
+      <h2>סאגת האינסוף: איך הכול התחיל</h2>
+      <p class="prose">23 סרטים, שלושה "שלבים" (Phases). הסיפור הגדול: גיבורים שונים מתאספים לקבוצה אחת, "הנוקמים", ובינתיים הנבל הסגול תאנוס מחפש את שש אבני האינסוף. גללי הצידה כדי לראות את כל הסרטים לפי סדר יציאתם.</p>
+    </div>
+
+    <div class="shelf-title"><h3>שלב 1: מכירים את הגיבורים</h3><small>2008-2012</small></div>
+    <div class="shelf">
+      <article class="card"><div class="pic" data-wiki="Iron Man (2008 film)"></div><div class="body"><span class="tag good">מומלץ</span><h4>איירון מן</h4><span class="yr">2008</span><p>טוני סטארק, מיליארדר שמייצר נשק, נחטף ובונה לעצמו חליפת שריון כדי לברוח. בסוף הוא מכריז מול כולם: "אני איירון מן". רוברט דאוני ג'וניור משחק אותו, ושימי לב: הוא חוזר בדומסדיי כנבל.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="The Incredible Hulk (film)"></div><div class="body"><span class="tag skip">אפשר לדלג</span><h4>הענק הירוק המופלא</h4><span class="yr">2008</span><p>המדען ברוס באנר הופך להאלק כשהוא כועס. הגנרל תדיאוס רוס רודף אחריו. רוס יהיה בהמשך נשיא ארה"ב, ויהפוך בעצמו להאלק אדום.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="Iron Man 2"></div><div class="body"><span class="tag skip">אפשר לדלג</span><h4>איירון מן 2</h4><span class="yr">2010</span><p>טוני חולה מהכור שבחזה שלו. כאן אנחנו פוגשים לראשונה את נטשה רומנוף (האלמנה השחורה) ואת ניק פיורי, ראש הארגון S.H.I.E.L.D.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="Thor (film)"></div><div class="body"><span class="tag good">מומלץ</span><h4>ת'ור</h4><span class="yr">2011</span><p>ת'ור, אל הרעם מאסגארד, מגורש לכדור הארץ בלי הפטיש שלו. אחיו המאומץ לוקי, אל התעלולים, מתגלה כמי שמושך בחוטים.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="Captain America: The First Avenger"></div><div class="body"><span class="tag must">חובה</span><h4>קפטן אמריקה: הנוקם הראשון</h4><span class="yr">2011</span><p>סטיב רוג'רס, בחור צנום בשנות ה-40, מקבל סרום שהופך אותו לחייל-על. החבר הכי טוב שלו הוא בקי בארנס, והאהבה שלו היא פגי קרטר. בסוף הוא קופא בקרח ומתעורר אחרי 70 שנה. חשוב מאוד: סטיב חוזר בדומסדיי.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="The Avengers (2012 film)"></div><div class="body"><span class="tag must">חובה</span><h4>הנוקמים</h4><span class="yr">2012</span><p>לוקי מביא צבא חייזרים לניו יורק. איירון מן, קפטן אמריקה, ת'ור, האלק, האלמנה השחורה והוקאיי מתאחדים לראשונה. בסצנה שאחרי הקרדיטים רואים לראשונה את תאנוס.</p></div></article>
+    </div>
+
+    <div class="shelf-title"><h3>שלב 2: העולם נהיה גדול יותר</h3><small>2013-2015</small></div>
+    <div class="shelf">
+      <article class="card"><div class="pic" data-wiki="Iron Man 3"></div><div class="body"><span class="tag skip">אפשר לדלג</span><h4>איירון מן 3</h4><span class="yr">2013</span><p>טוני סובל מחרדות אחרי הקרב בניו יורק ונלחם בארגון טרור מזויף. בסוף הוא מוריד את הכור מהחזה.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="Thor: The Dark World"></div><div class="body"><span class="tag skip">אפשר לדלג</span><h4>ת'ור: העולם האפל</h4><span class="yr">2013</span><p>מופיעה אבן המציאות (נוזל אדום). אמו של ת'ור נהרגת, ולוקי מזייף את מותו ותופס את כס אסגארד.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="Captain America: The Winter Soldier"></div><div class="body"><span class="tag must">חובה</span><h4>קפטן אמריקה: חייל החורף</h4><span class="yr">2014</span><p>מתגלה שהארגון הרע "הידרה" התחבא בתוך S.H.I.E.L.D. כל השנים. חייל החורף, מתנקש שטפו לו את המוח, הוא בעצם בקי, החבר של סטיב. אנחנו פוגשים את סאם וילסון (הפלקון), שיהיה בהמשך קפטן אמריקה החדש.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="Guardians of the Galaxy (film)"></div><div class="body"><span class="tag good">מומלץ</span><h4>שומרי הגלקסיה</h4><span class="yr">2014</span><p>חבורת אאוטסיידרים בחלל: פיטר קוויל (סטאר-לורד), גמורה (בתו המאומצת של תאנוס), דרקס, רוקט הדביבון וגרוט העץ. הם מצילים את אבן הכוח.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="Avengers: Age of Ultron"></div><div class="body"><span class="tag good">מומלץ</span><h4>הנוקמים: עידן אולטרון</h4><span class="yr">2015</span><p>טוני יוצר בינה מלאכותית בשם אולטרון, והיא מחליטה להשמיד את האנושות. נכנסים וונדה מקסימוף (הסקרלט וויץ') ווויז'ן, אנדרואיד שבמצחו אבן התודעה. עיר בשם סוקוביה נהרסת.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="Ant-Man (film)"></div><div class="body"><span class="tag skip">אפשר לדלג</span><h4>אנט-מן</h4><span class="yr">2015</span><p>סקוט לאנג, פורץ חביב, מקבל חליפה שמכווצת אותו לגודל של נמלה. מוצג "מימד הקוונטים", עולם זעיר מתחת לכל דבר. הוא יהיה המפתח לפתרון בסוף המשחק.</p></div></article>
+    </div>
+
+    <div class="shelf-title"><h3>שלב 3: הדרך לתאנוס</h3><small>2016-2019</small></div>
+    <div class="shelf">
+      <article class="card"><div class="pic" data-wiki="Captain America: Civil War"></div><div class="body"><span class="tag must">חובה</span><h4>קפטן אמריקה: מלחמת האזרחים</h4><span class="yr">2016</span><p>הממשלות רוצות לפקח על הנוקמים ("הסכמי סוקוביה"). טוני בעד, סטיב נגד, והקבוצה מתפרקת לשניים. כאן מופיעים לראשונה ספיידרמן (טום הולנד) והפנתר השחור.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="Doctor Strange (2016 film)"></div><div class="body"><span class="tag good">מומלץ</span><h4>דוקטור סטריינג'</h4><span class="yr">2016</span><p>מנתח יהיר מאבד את ידיו ולומד כישוף. הוא שומר על אבן הזמן. הוא ישחק תפקיד גדול בסיפורי המולטיברס.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="Guardians of the Galaxy Vol. 2"></div><div class="body"><span class="tag skip">אפשר לדלג</span><h4>שומרי הגלקסיה 2</h4><span class="yr">2017</span><p>פיטר קוויל פוגש את אביו, כוכב-לכת חי ורע. סיפור משפחתי ומצחיק.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="Spider-Man: Homecoming"></div><div class="body"><span class="tag good">מומלץ</span><h4>ספיידרמן: השיבה הביתה</h4><span class="yr">2017</span><p>פיטר פארקר, תיכוניסט בן 15, מנסה להוכיח לטוני סטארק, המנטור שלו, שהוא ראוי להיות נוקם.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="Thor: Ragnarok"></div><div class="body"><span class="tag good">מומלץ</span><h4>ת'ור: ראגנרוק</h4><span class="yr">2017</span><p>הפטיש של ת'ור נשבר, אסגארד מושמדת, ות'ור מגלה שכוח הרעם בתוכו ולא בפטיש. אחד הסרטים הכי מצחיקים.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="Black Panther (film)"></div><div class="body"><span class="tag good">מומלץ</span><h4>הפנתר השחור</h4><span class="yr">2018</span><p>טצ'אלה הוא מלך ווקנדה, מדינה אפריקאית סודית ומתקדמת מאוד. אחותו שורי היא גאונה טכנולוגית, ותהיה בהמשך הפנתר השחור החדשה.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="Avengers: Infinity War"></div><div class="body"><span class="tag must">חובה</span><h4>הנוקמים: מלחמת האינסוף</h4><span class="yr">2018</span><p>תאנוס אוסף את כל שש האבנים. הוא מקריב את גמורה כדי לקבל את אבן הנשמה, הורג את וויז'ן כדי לקחת את אבן התודעה, ומנקש באצבעות. חצי מהיקום נעלם, כולל ספיידרמן, הפנתר השחור ודוקטור סטריינג'. הרעים ניצחו.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="Ant-Man and the Wasp"></div><div class="body"><span class="tag skip">אפשר לדלג</span><h4>אנט-מן והצרעה</h4><span class="yr">2018</span><p>הרפתקה קלילה במימד הקוונטים. בסוף סקוט נתקע שם בדיוק כשהסנאפ קורה.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="Captain Marvel (film)"></div><div class="body"><span class="tag skip">אפשר לדלג</span><h4>קפטן מארוול</h4><span class="yr">2019</span><p>מתרחש בשנות ה-90. קרול דנברס, טייסת עם כוחות קוסמיים, אחת החזקות ביותר. גם הסקראלים, חייזרים שמשנים צורה, מופיעים כאן לראשונה.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="Avengers: Endgame"></div><div class="body"><span class="tag must">חובה</span><h4>הנוקמים: סוף המשחק</h4><span class="yr">2019</span><p>הסרט שסוגר את כל הסאגה. בפרק הבא יש פירוט מלא.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="Spider-Man: Far From Home"></div><div class="body"><span class="tag good">מומלץ</span><h4>ספיידרמן: רחוק מהבית</h4><span class="yr">2019</span><p>פיטר מתאבל על טוני. הנבל מיסטריו מתחזה לגיבור מ"יקום אחר" (זה היה שקר), ובסוף חושף לכל העולם שפיטר פארקר הוא ספיידרמן.</p></div></article>
+    </div>
+
+    <div class="bubble wake" style="margin-top:10px"><p><strong>אוסנת, בדיקת ערנות:</strong> עדיין איתנו? אם כן, תגידי בקול "אני גרוט". אם לא ענית, נעיר אותך בעוד כמה גלילות.</p></div>
+  </div>
+</section>
+
+<!-- ============ ENDGAME ============ -->
+<section id="endgame" data-wake>
+  <div class="wrap two">
+    <div>
+      <div class="sec-head">
+        <span class="eyebrow">פרק 2 · הסרט הכי חשוב להבין</span>
+        <h2>מה קרה בסוף המשחק</h2>
+      </div>
+      <div class="steps">
+        <div class="step"><div><b>חמש שנים אחרי הסנאפ.</b> העולם אבל ועצוב. הגיבורים ששרדו מנסים להמשיך הלאה. טוני התחתן עם פפר ונולדה להם בת, מורגן.</div></div>
+        <div class="step"><div><b>סקוט לאנג יוצא ממימד הקוונטים</b> ומגלה שבשבילו עברו רק 5 שעות. מכאן נולד הרעיון: להשתמש במימד הקוונטים כדי לחזור בזמן.</div></div>
+        <div class="step"><div><b>"שוד הזמן".</b> הנוקמים חוזרים לנקודות שונות בעבר (2012, 2013, 2014) ולוקחים את האבנים לפני שתאנוס השיג אותן.</div></div>
+        <div class="step"><div><b>נטשה מקריבה את עצמה</b> על כוכב וורמיר כדי להשיג את אבן הנשמה.</div></div>
+        <div class="step"><div><b>האלק מנקש</b> ומחזיר את כל מי שנעלם. החוזרים לא הזדקנו, אבל עברו 5 שנים בעולם.</div></div>
+        <div class="step"><div><b>תאנוס מ-2014 מגיע</b> עם כל הצבא שלו. כל הגיבורים, כולל אלה שחזרו, נלחמים בקרב ענק. קפטן אמריקה מרים את הפטיש של ת'ור.</div></div>
+        <div class="step"><div><b>טוני סטארק מנקש</b> עם האבנים, מעלים את תאנוס וצבאו, ומת מהכוח העצום. "אני איירון מן".</div></div>
+        <div class="step"><div><b>סטיב מחזיר את האבנים</b> לזמנים שמהם נלקחו, ובוחר להישאר בעבר ולחיות את חייו עם פגי. הוא חוזר כאיש זקן ומעביר את המגן לסאם וילסון.</div></div>
+        <div class="step"><div><b>ת'ור</b> מוותר על הכתר, ממנה את ולקירי למלכה ועוזב עם שומרי הגלקסיה.</div></div>
+      </div>
+    </div>
+    <div style="display:grid;gap:16px">
+      <div class="card" style="box-shadow:var(--shadow)"><div class="pic" data-wiki="Avengers: Endgame"></div></div>
+      <div class="bubble yellow">
+        <p><strong>שני פרטים קטנים שמתבררים כענקיים:</strong></p>
+        <p>1. בזמן שוד הזמן, לוקי של 2012 בורח עם הטסרקט. מזה מתחילה הסדרה "לוקי", ומשם המולטיברס נפתח.</p>
+        <p>2. גמורה של 2014 הגיעה להווה ושרדה, אבל היא לא מכירה את פיטר קוויל.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MULTIVERSE SAGA ============ -->
+<section id="multiverse" data-wake>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">פרק 3 · 2021 עד היום</span>
+      <h2>סאגת המולטיברס: הכול מתפצל</h2>
+      <p class="prose">אחרי סוף המשחק התחיל סיפור חדש: היקום שלנו כבר לא לבד. גיבורים חדשים לוקחים את המקום של הוותיקים, והמולטיברס נפתח. דומסדיי הוא הסרט שבו כל החוטים האלה נפגשים. כאן יש גם סדרות מדיסני+.</p>
+    </div>
+
+    <div class="shelf-title"><h3>שלב 4: אחרי הנוקמים</h3><small>2021-2022</small></div>
+    <div class="shelf">
+      <article class="card"><div class="pic" data-wiki="WandaVision"></div><div class="body"><span class="tag good">מומלץ · סדרה</span><h4>וונדה-ויז'ן</h4><span class="yr">2021</span><p>בצער על מות וויז'ן, וונדה הופכת עיירה שלמה לסיטקום מזויף שבו הם חיים יחד. בסוף היא מקבלת את התואר "הסקרלט וויץ'", מכשפה עוצמתית. וויז'ן "לבן" שנבנה מחדש עף משם.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="The Falcon and the Winter Soldier"></div><div class="body"><span class="tag good">מומלץ · סדרה</span><h4>הפלקון וחייל החורף</h4><span class="yr">2021</span><p>סאם וילסון ובקי בארנס. סאם מתלבט ובסוף מקבל את המגן והופך לקפטן אמריקה החדש. נכנסת הדמות ולנטינה, פוליטיקאית מפוקפקת שמגייסת אנשים.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="Loki (TV series)"></div><div class="body"><span class="tag must">חובה · סדרה</span><h4>לוקי (2 עונות)</h4><span class="yr">2021, 2023</span><p>ה-TVA תופסת את לוקי. מתגלה שהיה רק "ציר זמן קדוש" אחד, ומי ששמר עליו נקרא "זה שנשאר" (He Who Remains). סילבי, גרסה נשית של לוקי, הורגת אותו, ומאז נוצרים אינסוף יקומים. בסוף עונה 2 לוקי מקריב את עצמו: יושב על כס בסוף הזמן ומחזיק בידיו את כל ענפי היקומים כדי שלא יקרסו.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="Black Widow (2021 film)"></div><div class="body"><span class="tag good">מומלץ</span><h4>האלמנה השחורה</h4><span class="yr">2021</span><p>מתרחש לפני מלחמת האינסוף. מכירים את ילנה בלובה, ה"אחות" של נטשה, ואת אלכסיי (הגרדיאן האדום). שניהם חשובים ב"ת'אנדרבולטס".</p></div></article>
+      <article class="card"><div class="pic" data-wiki="Shang-Chi and the Legend of the Ten Rings"></div><div class="body"><span class="tag good">מומלץ</span><h4>שאנג-צ'י ואגדת עשר הטבעות</h4><span class="yr">2021</span><p>שאנג-צ'י, אמן לחימה, מתמודד עם אביו שמחזיק בעשר טבעות קסומות. שאנג-צ'י (סימו ליו) מופיע ברשימת השחקנים של דומסדיי.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="Eternals (film)"></div><div class="body"><span class="tag skip">אפשר לדלג</span><h4>הנצחיים</h4><span class="yr">2021</span><p>גזע של יצורים אלמותיים שחיו על כדור הארץ אלפי שנים. בסוף יוצא מהאוקיינוס יצור ענק ("סלסטיאל") וקופא. הגופה שלו תהפוך בהמשך ל"האי הסלסטיאלי".</p></div></article>
+      <article class="card"><div class="pic" data-wiki="Hawkeye (2021 TV series)"></div><div class="body"><span class="tag skip">אפשר לדלג · סדרה</span><h4>הוקאיי</h4><span class="yr">2021</span><p>קלינט ברטון מאמן את קייט בישופ, קשתית צעירה. קייט מופיעה בטריילר של דומסדיי.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="Spider-Man: No Way Home"></div><div class="body"><span class="tag must">חובה</span><h4>ספיידרמן: אין דרך הביתה</h4><span class="yr">2021</span><p>שלושה ספיידרמנים מיקומים שונים נפגשים. פירוט מלא בפרק ספיידרמן.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="Ms. Marvel (TV series)"></div><div class="body"><span class="tag skip">אפשר לדלג · סדרה</span><h4>מיס מארוול</h4><span class="yr">2022</span><p>קמאלה חאן, נערה מעריצה של קפטן מארוול, מקבלת כוחות. בסוף מתגלה שהכוחות שלה נובעים מ"מוטציה" בגנים שלה. זה הרמז הראשון שיש מוטנטים ביקום הראשי.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="Doctor Strange in the Multiverse of Madness"></div><div class="body"><span class="tag must">חובה</span><h4>דוקטור סטריינג' במולטיברס של הטירוף</h4><span class="yr">2022</span><p>נערה בשם אמריקה צ'אבס יודעת לקפוץ בין יקומים, ווונדה רוצה את הכוח שלה. סטריינג' מגיע ליקום 838 ופוגש את "האילומינטי", כולל פרופסור אקס של פטריק סטיוארט. כאן מוסבר מושג ה"התנגשות" בין יקומים.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="Thor: Love and Thunder"></div><div class="body"><span class="tag skip">אפשר לדלג</span><h4>ת'ור: אהבה ורעם</h4><span class="yr">2022</span><p>ת'ור נלחם בגור, "קוטל האלים". ג'יין פוסטר הופכת ל"ת'ור" ומתה בסוף. ת'ור מאמץ ילדה קטנה, לאב.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="Black Panther: Wakanda Forever"></div><div class="body"><span class="tag good">מומלץ</span><h4>הפנתר השחור: ווקנדה לנצח</h4><span class="yr">2022</span><p>המלך טצ'אלה נפטר ממחלה. אחותו שורי הופכת לפנתר השחור החדשה. מופיע נאמור, מלך ממלכה תת-ימית.</p></div></article>
+    </div>
+
+    <div class="shelf-title"><h3>שלב 5: הקדמה לבלגן</h3><small>2023-2024</small></div>
+    <div class="shelf">
+      <article class="card"><div class="pic" data-wiki="Ant-Man and the Wasp: Quantumania"></div><div class="body"><span class="tag skip">אפשר לדלג</span><h4>אנט-מן והצרעה: קוונטומאניה</h4><span class="yr">2023</span><p>הנבל קאנג, גרסה של "זה שנשאר" מלוקי. מארוול תכננה שקאנג יהיה הנבל הגדול של הסאגה, אבל בסוף 2023 נפרדה מהשחקן ג'ונתן מייג'ורס. במקומו הגיע דוקטור דום.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="Guardians of the Galaxy Vol. 3"></div><div class="body"><span class="tag good">מומלץ</span><h4>שומרי הגלקסיה 3</h4><span class="yr">2023</span><p>סיפור הרקע העצוב של רוקט. הצוות נפרד בסוף, ופיטר קוויל חוזר לכדור הארץ אל סבא שלו. מרגש מאוד, מכינים טישו.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="The Marvels"></div><div class="body"><span class="tag good">מומלץ</span><h4>המארוולס</h4><span class="yr">2023</span><p>קפטן מארוול, מוניקה רמבו וקמאלה חאן. בסוף מוניקה נתקעת ביקום אחר, ושם היא פוגשת את "ביסט" מהאקס-מן של פוקס, בגילומו של קלסי גראמר. הוא חוזר בדומסדיי.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="Agatha All Along"></div><div class="body"><span class="tag skip">אפשר לדלג · סדרה</span><h4>אגתה כל הזמן</h4><span class="yr">2024</span><p>המכשפה אגתה ממשיכה מוונדה-ויז'ן. נחמד אבל לא קריטי.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="Deadpool & Wolverine"></div><div class="body"><span class="tag must">חובה</span><h4>דדפול ווולברין</h4><span class="yr">2024</span><p>היקום של דדפול (מסרטי פוקס) עומד להימחק, כי וולברין שלו מת בסרט "לוגאן". דדפול מוצא וריאנט אחר של וולברין. הם נזרקים ל"ריק" (The Void), פח הזבל של ה-TVA, שבו שולטת קסנדרה נובה, התאומה של פרופסור אקס. שם מופיעים גיבורים "נשכחים" מסרטי פוקס, כמו גמביט (צ'אנינג טייטום), שחוזר בדומסדיי.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="Captain America: Brave New World"></div><div class="body"><span class="tag must">חובה</span><h4>קפטן אמריקה: עולם חדש ואמיץ</h4><span class="yr">2025</span><p>סאם הוא קפטן אמריקה. תדיאוס רוס הוא נשיא ארה"ב והופך להאלק אדום. בסוף סאם מחליט להקים מחדש את הנוקמים. בסצנה שאחרי הקרדיטים הנבל סמואל סטרנס מזהיר שיש "עולמות אחרים" ושהם מגיעים.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="Thunderbolts*"></div><div class="body"><span class="tag must">חובה</span><h4>ת'אנדרבולטס*</h4><span class="yr">2025</span><p>ילנה, בקי, הגרדיאן האדום, ג'ון ווקר וגוסט, חבורת "לוזרים", נלחמים בבוב, אדם עם כוח עצום וחושך פנימי (הסנטרי / ה"ריק"). ולנטינה מציגה אותם לציבור כ"הנוקמים החדשים". בסצנה בסוף, 14 חודשים אחרי, חללית של ארבעת המופלאים מגיעה מיקום אחר.</p></div></article>
+    </div>
+
+    <div class="shelf-title"><h3>שלב 6: מגיעים לדומסדיי</h3><small>2025-2026</small></div>
+    <div class="shelf">
+      <article class="card"><div class="pic" data-wiki="The Fantastic Four: First Steps"></div><div class="body"><span class="tag must">חובה</span><h4>ארבעת המופלאים: צעדים ראשונים</h4><span class="yr">2025</span><p>ביקום 828, עולם בסגנון רטרו של שנות ה-60: ריד ריצ'רדס, סו סטורם, ג'וני סטורם ובן גרים. סו יולדת את פרנקלין, ואוכל העולמות גלקטוס רוצה את התינוק. המשפחה מצילה את העולם. בסצנה שאחרי הקרדיטים דמות במסכה ובגלימה (דום) רוכנת מעל פרנקלין.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="Ironheart (miniseries)"></div><div class="body"><span class="tag skip">אפשר לדלג · סדרה</span><h4>איירונהארט</h4><span class="yr">2025</span><p>ריירי וויליאמס, גאונה צעירה שבונה חליפה בהשראת טוני סטארק.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="Daredevil: Born Again"></div><div class="body"><span class="tag skip">אפשר לדלג · סדרה</span><h4>דרדוויל: נולד מחדש</h4><span class="yr">2025, 2026</span><p>עורך דין עיוור שנלחם בפשע בניו יורק, מול וילסון פיסק (קינגפין), שנבחר לראש העיר. גם הפאנישר מופיע. רחוב-ריאליסטי, לא קשור ישירות לדומסדיי.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="Spider-Man: Brand New Day"></div><div class="body"><span class="tag must">חובה</span><h4>ספיידרמן: יום חדש לגמרי</h4><span class="yr">2026</span><p>הסרט האחרון לפני דומסדיי. פיטר לבד, אף אחד לא זוכר אותו. פירוט בפרק ספיידרמן.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="VisionQuest (TV series)"></div><div class="body"><span class="tag skip">סדרה · 2026</span><h4>VisionQuest</h4><span class="yr">2026</span><p>סדרת ההמשך על וויז'ן ה"לבן" מוונדה-ויז'ן. מתוכננת לדיסני+ בסוף 2026.</p></div></article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ UNIVERSES ============ -->
+<section id="universes" data-wake>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">פרק 4 · החלק שמבלבל את כולם</span>
+      <h2>מפת היקומים, בפשטות</h2>
+      <p class="prose">תחשבי על המולטיברס כמו על עץ ענק. כל ענף הוא יקום. לפעמים אנשים קופצים מענף לענף, ולפעמים שני ענפים מתנגשים ונשברים. כל היקומים כאן הופיעו באמת על המסך.</p>
+    </div>
+
+    <div class="diagram" role="img" aria-label="תרשים: עץ היקומים, לוקי במרכז מחזיק את הענפים">
+      <svg viewBox="0 0 900 360" xmlns="http://www.w3.org/2000/svg" font-family="Rubik, sans-serif">
+        <g stroke="currentColor" stroke-width="4" fill="none" style="color:var(--ink)" stroke-linecap="round">
+          <path d="M450 330 L450 200"/>
+          <path d="M450 200 C 400 150, 220 150, 120 80"/>
+          <path d="M450 200 C 420 140, 330 110, 290 60"/>
+          <path d="M450 210 C 450 150, 450 100, 450 50"/>
+          <path d="M450 200 C 480 140, 570 110, 610 60"/>
+          <path d="M450 200 C 500 150, 680 150, 780 80"/>
+        </g>
+        <g font-size="17" text-anchor="middle" font-weight="700">
+          <circle cx="120" cy="70" r="46" style="fill:var(--red)" stroke="#1C1936" stroke-width="3"/><text x="120" y="66" fill="#fff">616</text><text x="120" y="86" fill="#fff" font-size="12">היקום שלנו</text>
+          <circle cx="290" cy="50" r="40" style="fill:var(--blue)" stroke="#1C1936" stroke-width="3"/><text x="290" y="46" fill="#fff">838</text><text x="290" y="64" fill="#fff" font-size="11">אילומינטי</text>
+          <circle cx="450" cy="40" r="40" style="fill:var(--doom)" stroke="#1C1936" stroke-width="3"/><text x="450" y="36" fill="#fff">828</text><text x="450" y="54" fill="#fff" font-size="11">ארבעת המופלאים</text>
+          <circle cx="610" cy="50" r="40" style="fill:var(--yellow)" stroke="#1C1936" stroke-width="3"/><text x="610" y="46" fill="#1C1936">פוקס</text><text x="610" y="64" fill="#1C1936" font-size="11">אקס-מן, דדפול</text>
+          <circle cx="780" cy="70" r="46" style="fill:#8E44AD" stroke="#1C1936" stroke-width="3"/><text x="780" y="66" fill="#fff">ספיידרמנים</text><text x="780" y="86" fill="#fff" font-size="12">טובי ואנדרו</text>
+        </g>
+        <rect x="370" y="240" width="160" height="56" rx="14" style="fill:var(--paper)" stroke="#1C1936" stroke-width="3"/>
+        <text x="450" y="264" text-anchor="middle" font-size="16" font-weight="700" style="fill:var(--ink)">לוקי, בסוף הזמן</text>
+        <text x="450" y="284" text-anchor="middle" font-size="12" style="fill:var(--muted)">מחזיק את כל הענפים</text>
+        <text x="20" y="345" font-size="13" style="fill:var(--muted)">גללי הצידה בטלפון כדי לראות את כל התרשים</text>
+      </svg>
+    </div>
+
+    <div class="uni-grid">
+      <div class="uni"><span class="code" style="background:var(--red)">Earth-616</span><h3>היקום "שלנו"</h3><p>היקום הראשי של ה-MCU. כאן קרה כל מה שראית בסאגת האינסוף: איירון מן, תאנוס, הסנאפ. כאן חיים עכשיו סאם (קפטן אמריקה), הת'אנדרבולטס / "הנוקמים החדשים", וספיידרמן של טום הולנד.</p></div>
+      <div class="uni"><span class="code" style="background:var(--doom)">Earth-828</span><h3>יקום ארבעת המופלאים</h3><p>עולם רטרו-עתידני שנראה כמו שנות ה-60. אין בו נוקמים, ויש בו רק את ארבעת המופלאים. בסוף "ת'אנדרבולטס" ראינו שהחללית שלהם הגיעה ליקום 616.</p></div>
+      <div class="uni"><span class="code" style="background:var(--blue)">Earth-838</span><h3>יקום האילומינטי</h3><p>מ"דוקטור סטריינג' 2". יש בו קבוצת גיבורים בשם האילומינטי, ובה פרופסור אקס של פטריק סטיוארט, מיסטר פנטסטיק של ג'ון קרסינסקי וקפטן קרטר. וונדה הרגה את כולם בסרט.</p></div>
+      <div class="uni"><span class="code" style="background:var(--yellow);color:#1C1936">יקום פוקס</span><h3>האקס-מן ודדפול</h3><p>כל סרטי האקס-מן ודדפול שאולפני פוקס עשו בין 2000 ל-2019. "דדפול ווולברין" חיבר את דדפול ל-MCU דרך ה-TVA. בדומסדיי חוזרים שחקני האקס-מן המקוריים מסרטי פוקס.</p></div>
+      <div class="uni"><span class="code" style="background:#8E44AD">יקומי ספיידרמן</span><h3>טובי ואנדרו</h3><p>שני יקומים נפרדים: של טובי מגווייר (סרטי סם ריימי, 2002-2007) ושל אנדרו גארפילד (סרטי "ספיידרמן המופלא", 2012-2014). הם הגיעו ל-616 ב"אין דרך הביתה" וחזרו הביתה.</p></div>
+      <div class="uni"><span class="code" style="background:var(--muted)">מקומות "בין" היקומים</span><h3>ה-TVA, הריק ומימד הקוונטים</h3><ul><li><b>ה-TVA</b>: משרד מחוץ לזמן. היום הם משגיחים על המולטיברס.</li><li><b>הריק (The Void)</b>: מקום בסוף הזמן שאליו נזרקים דברים שה-TVA "מחקה".</li><li><b>מימד הקוונטים</b>: עולם זעיר מתחת למציאות. שם הוגלה קאנג.</li></ul></div>
+    </div>
+
+    <div class="bubble" style="margin-top:28px">
+      <p><strong>למה כל זה חשוב לדומסדיי?</strong> כי בסרט נפגשים גיבורים מכמה יקומים שונים (616, 828 והאקס-מן של פוקס) מול נבל אחד: דוקטור דום. זה כל מה שידוע רשמית. איך בדיוק זה קורה, נגלה בקולנוע.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SPIDER-MAN ============ -->
+<section id="spiderman" data-wake>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">פרק 5 · שלושה פיטרים, בלבול אחד</span>
+      <h2>ספיידרמן: המדריך המלא</h2>
+    </div>
+
+    <div class="shelf-title"><h3>ספיידרמן של טובי מגווייר</h3><small>יקום נפרד · במאי: סם ריימי</small></div>
+    <div class="shelf">
+      <article class="card"><div class="pic" data-wiki="Spider-Man (2002 film)"></div><div class="body"><span class="tag good">מומלץ</span><h4>ספיידרמן</h4><span class="yr">2002</span><p>פיטר ננשך על ידי עכביש. דוד בן מת ("עם כוח גדול באה אחריות גדולה"). הנבל: הגובלין הירוק. האהבה: מרי ג'יין.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="Spider-Man 2"></div><div class="body"><span class="tag good">מומלץ</span><h4>ספיידרמן 2</h4><span class="yr">2004</span><p>דוקטור אוקטופוס עם ארבע זרועות מכניות. נחשב לאחד מסרטי גיבורי העל הטובים אי פעם.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="Spider-Man 3"></div><div class="body"><span class="tag skip">אפשר לדלג</span><h4>ספיידרמן 3</h4><span class="yr">2007</span><p>החליפה השחורה (ונום), סנדמן והגובלין החדש.</p></div></article>
+    </div>
+
+    <div class="shelf-title"><h3>ספיידרמן של אנדרו גארפילד</h3><small>יקום נפרד · "ספיידרמן המופלא"</small></div>
+    <div class="shelf">
+      <article class="card"><div class="pic" data-wiki="The Amazing Spider-Man (film)"></div><div class="body"><span class="tag skip">אפשר לדלג</span><h4>ספיידרמן המופלא</h4><span class="yr">2012</span><p>פיטר אחר, יקום אחר. החברה שלו היא גוון סטייסי, והנבל הוא הלטאה.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="The Amazing Spider-Man 2"></div><div class="body"><span class="tag good">מומלץ</span><h4>ספיידרמן המופלא 2</h4><span class="yr">2014</span><p>אלקטרו והגובלין הירוק. גוון מתה בסוף, ופיטר לא הצליח להציל אותה. זה חשוב ל"אין דרך הביתה".</p></div></article>
+    </div>
+
+    <div class="shelf-title"><h3>ספיידרמן של טום הולנד</h3><small>ה-MCU · יקום 616</small></div>
+    <div class="two">
+      <div class="steps">
+        <div class="step"><div><b>מלחמת האזרחים</b> (2016): טוני סטארק מגייס אותו. <b>השיבה הביתה</b> (2017): הוא מקבל חליפה מטוני.</div></div>
+        <div class="step"><div><b>מלחמת האינסוף וסוף המשחק</b>: נעלם בסנאפ, חוזר, ומאבד את טוני.</div></div>
+        <div class="step"><div><b>רחוק מהבית</b> (2019): מיסטריו חושף לעולם שפיטר פארקר הוא ספיידרמן.</div></div>
+        <div class="step"><div><b>אין דרך הביתה</b> (2021): פיטר מבקש מדוקטור סטריינג' כישוף שכולם ישכחו שהוא ספיידרמן. הכישוף משתבש, ומגיעים נבלים מהיקומים של טובי ואנדרו (דוק אוק, הגובלין הירוק, אלקטרו ועוד). דודה מיי נהרגת. טובי ואנדרו מגיעים לעזור, ושלושת הספיידרמנים מנצחים יחד. אנדרו מספיק לתפוס את MJ בנפילה, את מה שלא הצליח לעשות עם גוון. בסוף פיטר מבקש מסטריינג' שכל העולם ישכח מי זה פיטר פארקר, כולל MJ ונד. הוא נשאר לבד לגמרי.</div></div>
+        <div class="step"><div><b>יום חדש לגמרי</b> (יולי 2026): פיטר לבד, אף אחד לא זוכר אותו, והוא נלחם בפשע בניו יורק. מחלקת "בקרת נזקים" (Damage Control) מחזיקה ומבצעת ניסויים בנערה טלפתית, שמתגלה כ<b>ג'ין גריי</b> (סיידי סינק), דמות מוכרת מהאקס-מן בקומיקס. היא משתלטת על ברוס באנר והופכת אותו להאלק, ופיטר מתאחד עם הפאנישר (פרנק קאסל) כדי לעצור אותו. בסוף פיטר נותן לג'ין להיכנס לזיכרונות שלו, והיא נרגעת. הפאנישר יורה בה, פיטר חוסם את הכדור בגופו, וג'ין משתמשת בכוחות שלה כדי להציל את חייו.</div></div>
+      </div>
+      <div style="display:grid;gap:16px">
+        <div class="card"><div class="pic" data-wiki="Spider-Man: No Way Home"></div></div>
+        <div class="bubble yellow"><p><strong>תזכורת חשובה:</strong> ספיידרמן לא הוכרז רשמית כחלק מצוות השחקנים של דומסדיי. אז אם הוא לא שם, אל תתאכזבי. אם הוא כן שם, תצעקי בקולנוע.</p></div>
+      </div>
+    </div>
+
+    <div class="bubble wake" style="margin-top:26px"><p><strong>אוסנת! התעוררי!</strong> <span class="zzz">💤</span> הגענו לחצי הדרך. קחי שלוק קפה, אנחנו נכנסים עכשיו לאקס-מן.</p></div>
+  </div>
+</section>
+
+<!-- ============ X-MEN ============ -->
+<section id="xmen" data-wake>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">פרק 6 · המוטנטים מגיעים</span>
+      <h2>אקס-מן: 20 שנה של פוקס בחמש דקות</h2>
+      <p class="prose">לפני שדיסני קנתה את פוקס (2019), הזכויות על האקס-מן היו אצל פוקס, והם עשו סדרת סרטים משלהם ביקום נפרד. <b>פרופסור צ'ארלס אקסבייר</b> (פרופסור אקס) מנהל בית ספר למוטנטים ומאמין בשלום עם בני האדם. החבר-האויב שלו <b>מגנטו</b>, ששורד את השואה ושולט במתכת, מאמין שמוטנטים צריכים להילחם. זה הקונפליקט המרכזי של כל הסדרה.</p>
+    </div>
+
+    <div class="shelf-title"><h3>הטרילוגיה המקורית</h3><small>השחקנים האלה חוזרים בדומסדיי</small></div>
+    <div class="shelf">
+      <article class="card"><div class="pic" data-wiki="X-Men (film)"></div><div class="body"><span class="tag must">חובה</span><h4>אקס-מן</h4><span class="yr">2000</span><p>מכירים את וולברין (יו ג'קמן) ואת רוג. פרופסור אקס (פטריק סטיוארט), מגנטו (איאן מקלן), סייקלופס (ג'יימס מרסדן) ומיסטיק (רבקה רומיין).</p></div></article>
+      <article class="card"><div class="pic" data-wiki="X2 (film)"></div><div class="body"><span class="tag must">חובה</span><h4>אקס-מן 2</h4><span class="yr">2003</span><p>נכנס נייטקרולר (אלן קאמינג), המוטנט הכחול שמשתגר. ג'ין גריי מקריבה את עצמה בסוף.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="X-Men: The Last Stand"></div><div class="body"><span class="tag good">מומלץ</span><h4>אקס-מן: העימות המכריע</h4><span class="yr">2006</span><p>ג'ין חוזרת כ"הפניקס", כוח הרסני. נכנס ביסט (קלסי גראמר). פרופסור אקס נהרג (ושב בסצנה בסוף), סייקלופס נהרג, וולברין נאלץ להרוג את ג'ין.</p></div></article>
+    </div>
+
+    <div class="shelf-title"><h3>שאר סרטי פוקס</h3><small>לבחירה</small></div>
+    <div class="shelf">
+      <article class="card"><div class="pic" data-wiki="X-Men: First Class"></div><div class="body"><span class="tag good">מומלץ</span><h4>אקס-מן: ההתחלה</h4><span class="yr">2011</span><p>פריקוול בשנות ה-60: צ'ארלס ומגנטו הצעירים (ג'יימס מקאבוי ומייקל פסבנדר) הופכים מחברים לאויבים.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="X-Men: Days of Future Past"></div><div class="body"><span class="tag good">מומלץ</span><h4>אקס-מן: העתיד שעבר</h4><span class="yr">2014</span><p>בעתיד רובוטים ענקיים בשם <b>סנטינלים</b> צדים מוטנטים. וולברין נשלח לעבר כדי למנוע את זה, וקו הזמן מתאפס. הסנטינלים מופיעים בטריילר של דומסדיי.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="Logan (film)"></div><div class="body"><span class="tag good">מומלץ</span><h4>לוגאן</h4><span class="yr">2017</span><p>וולברין זקן ופרופסור אקס חולה. שניהם מתים בסרט. סרט עצוב ויפה מאוד, ובגללו התחיל הסיפור של "דדפול ווולברין".</p></div></article>
+      <article class="card"><div class="pic" data-wiki="Deadpool (film)"></div><div class="body"><span class="tag skip">אפשר לדלג</span><h4>דדפול 1 ו-2</h4><span class="yr">2016, 2018</span><p>ריאן ריינולדס כשכיר חרב שלא מת ומדבר אל הקהל. מצחיק מאוד וגס מאוד.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="X-Men: Apocalypse"></div><div class="body"><span class="tag skip">אפשר לדלג</span><h4>אפוקליפסה ו"הפניקס האפלה"</h4><span class="yr">2016, 2019</span><p>שני הסרטים האחרונים של הצוות הצעיר. אפשר לוותר.</p></div></article>
+      <article class="card"><div class="pic" data-wiki="X-Men '97"></div><div class="body"><span class="tag skip">אפשר לדלג · אנימציה</span><h4>X-Men '97</h4><span class="yr">2024</span><p>סדרה מצוירת של מארוול, המשך לסדרה המצוירת משנות ה-90.</p></div></article>
+    </div>
+
+    <div class="bubble" style="margin-top:20px">
+      <p><strong>איפה כבר ראינו את המוטנטים האלה ב-MCU?</strong></p>
+      <p>פרופסור אקס של פטריק סטיוארט הופיע ביקום 838 ב"דוקטור סטריינג' 2". ביסט של קלסי גראמר הופיע בסוף "המארוולס". גמביט, וולברין ודדפול הופיעו ב"דדפול ווולברין". וג'ין גריי (בגילום חדש של סיידי סינק) הופיעה ב"ספיידרמן: יום חדש לגמרי".</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DOOMSDAY ============ -->
+<section id="doomsday" data-wake>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">פרק 7 · הסרט עצמו</span>
+      <h2>הנוקמים: דומסדיי. מה ידוע רשמית</h2>
+    </div>
+    <div class="two" style="margin-bottom:30px">
+      <div class="prose">
+        <p><b>תאריך:</b> 18 בדצמבר 2026 (נדחה כמה פעמים, בין השאר ממאי 2026).</p>
+        <p><b>במאים:</b> האחים ג'ו ואנתוני רוסו, שביימו גם את חייל החורף, מלחמת האזרחים, מלחמת האינסוף וסוף המשחק.</p>
+        <p><b>הנבל:</b> <span style="color:var(--doom);font-weight:700">דוקטור דום</span> (ויקטור פון דום), בגילום רוברט דאוני ג'וניור. כן, אותו שחקן שגילם את איירון מן, אבל זו דמות אחרת לגמרי. בקומיקס דום הוא מדען גאון ושליט של מדינה בשם לטבריה, והאויב הגדול של ארבעת המופלאים.</p>
+        <p><b>ההמשך:</b> "הנוקמים: מלחמות סודיות" (Avengers: Secret Wars), מתוכנן לדצמבר 2027.</p>
+        <p><b>העלילה:</b> נשמרת בסוד. כל מה שיש לנו זה הטריילרים.</p>
+      </div>
+      <div class="card" style="max-width:320px;box-shadow:var(--shadow)"><div class="pic" data-wiki="Avengers: Doomsday"></div></div>
+    </div>
+
+    <h3 style="margin-bottom:14px">מה ראינו בטריילרים</h3>
+    <div class="facts">
+      <div class="fact"><b>סטיב רוג'רס חוזר</b><p>כריס אוונס חוזר. בטריילר רואים שסטיב חי עם פגי קרטר ויש להם בן. כזכור, בסוף המשחק הוא נשאר בעבר איתה.</p></div>
+      <div class="fact"><b>דום מדבר</b><p>דום אומר לגיבורים שהם חיים "חיים גנובים".</p></div>
+      <div class="fact"><b>ארבעת המופלאים ב-616</b><p>החללית שלהם מגיעה למגדל של "הנוקמים החדשים", בדיוק כמו בסוף ת'אנדרבולטס.</p></div>
+      <div class="fact"><b>"To me, my X-Men"</b><p>סייקלופס (ג'יימס מרסדן) קורא למשפט המפורסם מהקומיקס, ונוקמים ואקס-מן מתאספים סביבו.</p></div>
+      <div class="fact"><b>סנטינלים</b><p>דום מוביל צבא של סנטינלים, הרובוטים שצדים מוטנטים.</p></div>
+      <div class="fact"><b>ת'ור</b><p>ת'ור מופיע עם ברקים צהובים במקום הכחולים הרגילים.</p></div>
+      <div class="fact"><b>עוד פרצופים</b><p>קייט בישופ (הוקאיי) וקאסי לאנג (הבת של אנט-מן) מופיעות בקצרה.</p></div>
+    </div>
+
+    <h3 style="margin:36px 0 4px">מי משחק בסרט (צוות השחקנים שהוכרז)</h3>
+    <p class="small">התמונות הן של השחקנים, כדי שתזהי אותם על המסך.</p>
+
+    <div class="group-label" style="--c:var(--doom)">הנבל</div>
+    <div class="people">
+      <div class="person"><div class="pic" data-wiki="Robert Downey Jr."></div><div class="body"><b>דוקטור דום</b><span>רוברט דאוני ג'וניור</span></div></div>
+    </div>
+
+    <div class="group-label" style="--c:var(--red)">הנוקמים הוותיקים</div>
+    <div class="people">
+      <div class="person"><div class="pic" data-wiki="Chris Evans (actor)"></div><div class="body"><b>סטיב רוג'רס</b><span>כריס אוונס · קפטן אמריקה המקורי</span></div></div>
+      <div class="person"><div class="pic" data-wiki="Chris Hemsworth"></div><div class="body"><b>ת'ור</b><span>כריס המסוורת'</span></div></div>
+      <div class="person"><div class="pic" data-wiki="Tom Hiddleston"></div><div class="body"><b>לוקי</b><span>טום הידלסטון · שומר עץ היקומים</span></div></div>
+      <div class="person"><div class="pic" data-wiki="Paul Rudd"></div><div class="body"><b>אנט-מן</b><span>פול ראד</span></div></div>
+      <div class="person"><div class="pic" data-wiki="Anthony Mackie"></div><div class="body"><b>סאם וילסון</b><span>אנתוני מאקי · קפטן אמריקה החדש</span></div></div>
+      <div class="person"><div class="pic" data-wiki="Danny Ramirez"></div><div class="body"><b>הפלקון החדש</b><span>דני רמירז · חואקין טורס</span></div></div>
+      <div class="person"><div class="pic" data-wiki="Simu Liu"></div><div class="body"><b>שאנג-צ'י</b><span>סימו ליו</span></div></div>
+    </div>
+
+    <div class="group-label" style="--c:var(--blue)">ווקנדה ותלוקאן</div>
+    <div class="people">
+      <div class="person"><div class="pic" data-wiki="Letitia Wright"></div><div class="body"><b>שורי</b><span>לטישה רייט · הפנתר השחור</span></div></div>
+      <div class="person"><div class="pic" data-wiki="Winston Duke"></div><div class="body"><b>אמבאקו</b><span>וינסטון דיוק</span></div></div>
+      <div class="person"><div class="pic" data-wiki="Tenoch Huerta"></div><div class="body"><b>נאמור</b><span>טנוך הוארטה</span></div></div>
+    </div>
+
+    <div class="group-label" style="--c:#555">הת'אנדרבולטס / הנוקמים החדשים</div>
+    <div class="people">
+      <div class="person"><div class="pic" data-wiki="Florence Pugh"></div><div class="body"><b>ילנה בלובה</b><span>פלורנס פיו</span></div></div>
+      <div class="person"><div class="pic" data-wiki="Sebastian Stan"></div><div class="body"><b>בקי בארנס</b><span>סבסטיאן סטן · חייל החורף</span></div></div>
+      <div class="person"><div class="pic" data-wiki="David Harbour"></div><div class="body"><b>הגרדיאן האדום</b><span>דייוויד הארבור</span></div></div>
+      <div class="person"><div class="pic" data-wiki="Wyatt Russell"></div><div class="body"><b>ג'ון ווקר</b><span>וויאט ראסל</span></div></div>
+      <div class="person"><div class="pic" data-wiki="Hannah John-Kamen"></div><div class="body"><b>גוסט</b><span>האנה ג'ון-קיימן</span></div></div>
+      <div class="person"><div class="pic" data-wiki="Lewis Pullman"></div><div class="body"><b>בוב / הסנטרי</b><span>לואיס פולמן</span></div></div>
+    </div>
+
+    <div class="group-label" style="--c:var(--doom)">ארבעת המופלאים (יקום 828)</div>
+    <div class="people">
+      <div class="person"><div class="pic" data-wiki="Pedro Pascal"></div><div class="body"><b>ריד ריצ'רדס</b><span>פדרו פסקל · מיסטר פנטסטיק</span></div></div>
+      <div class="person"><div class="pic" data-wiki="Vanessa Kirby"></div><div class="body"><b>סו סטורם</b><span>ונסה קירבי · האישה השקופה</span></div></div>
+      <div class="person"><div class="pic" data-wiki="Joseph Quinn"></div><div class="body"><b>ג'וני סטורם</b><span>ג'וזף קווין · הלפיד האנושי</span></div></div>
+      <div class="person"><div class="pic" data-wiki="Ebon Moss-Bachrach"></div><div class="body"><b>בן גרים</b><span>אבון מוס-בכרך · הדבר</span></div></div>
+    </div>
+
+    <div class="group-label" style="--c:var(--yellow)">האקס-מן (מסרטי פוקס)</div>
+    <div class="people">
+      <div class="person"><div class="pic" data-wiki="Patrick Stewart"></div><div class="body"><b>פרופסור אקס</b><span>פטריק סטיוארט</span></div></div>
+      <div class="person"><div class="pic" data-wiki="Ian McKellen"></div><div class="body"><b>מגנטו</b><span>איאן מקלן</span></div></div>
+      <div class="person"><div class="pic" data-wiki="James Marsden"></div><div class="body"><b>סייקלופס</b><span>ג'יימס מרסדן</span></div></div>
+      <div class="person"><div class="pic" data-wiki="Rebecca Romijn"></div><div class="body"><b>מיסטיק</b><span>רבקה רומיין</span></div></div>
+      <div class="person"><div class="pic" data-wiki="Alan Cumming"></div><div class="body"><b>נייטקרולר</b><span>אלן קאמינג</span></div></div>
+      <div class="person"><div class="pic" data-wiki="Kelsey Grammer"></div><div class="body"><b>ביסט</b><span>קלסי גראמר</span></div></div>
+      <div class="person"><div class="pic" data-wiki="Channing Tatum"></div><div class="body"><b>גמביט</b><span>צ'אנינג טייטום</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PLAN ============ -->
+<section id="plan" data-wake>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">פרק 8 · שבועיים, אפשרי לגמרי</span>
+      <h2>תוכנית הצפייה של אוסנת</h2>
+      <p class="prose">סמני וי על מה שראית. האתר זוכר את הסימונים בדפדפן הזה.</p>
+    </div>
+    <div class="progress" aria-hidden="true"><i id="prog"></i></div>
+    <p class="small" id="prog-txt" style="margin:6px 0 20px">0 מתוך 0</p>
+    <div class="plan" id="plan-lists">
+      <div class="plan-col">
+        <h3>מסלול חובה <small>כ-20 שעות</small></h3>
+        <label class="check"><input type="checkbox" id="w1"><span>הנוקמים: מלחמת האינסוף<em>2:29 · דיסני+</em></span></label>
+        <label class="check"><input type="checkbox" id="w2"><span>הנוקמים: סוף המשחק<em>3:01 · דיסני+</em></span></label>
+        <label class="check"><input type="checkbox" id="w3"><span>ספיידרמן: אין דרך הביתה<em>2:28 · שלושת הספיידרמנים</em></span></label>
+        <label class="check"><input type="checkbox" id="w4"><span>לוקי, עונה 1 (ואם יש זמן גם עונה 2)<em>6 פרקים בכל עונה · דיסני+</em></span></label>
+        <label class="check"><input type="checkbox" id="w5"><span>דדפול ווולברין<em>2:08 · גס, לא לילדים</em></span></label>
+        <label class="check"><input type="checkbox" id="w6"><span>ת'אנדרבולטס*<em>2:07</em></span></label>
+        <label class="check"><input type="checkbox" id="w7"><span>ארבעת המופלאים: צעדים ראשונים<em>1:54</em></span></label>
+        <label class="check"><input type="checkbox" id="w8"><span>ספיידרמן: יום חדש לגמרי<em>אם עוד לא ראית</em></span></label>
+      </div>
+      <div class="plan-col">
+        <h3>תוספות שיעזרו <small>לפי חשק</small></h3>
+        <label class="check"><input type="checkbox" id="w9"><span>קפטן אמריקה: עולם חדש ואמיץ<em>סאם כקפטן אמריקה</em></span></label>
+        <label class="check"><input type="checkbox" id="w10"><span>דוקטור סטריינג' במולטיברס של הטירוף<em>מסביר "התנגשויות" ומציג את יקום 838</em></span></label>
+        <label class="check"><input type="checkbox" id="w11"><span>אקס-מן (2000) ואקס-מן 2 (2003)<em>כדי להכיר את המוטנטים שחוזרים</em></span></label>
+        <label class="check"><input type="checkbox" id="w12"><span>קפטן אמריקה: חייל החורף<em>סטיב ובקי</em></span></label>
+        <label class="check"><input type="checkbox" id="w13"><span>הנוקמים (2012)<em>הקלאסיקה</em></span></label>
+        <label class="check"><input type="checkbox" id="w14"><span>הפנתר השחור: ווקנדה לנצח<em>שורי ונאמור</em></span></label>
+        <label class="check"><input type="checkbox" id="w15"><span>המארוולס, רק הסצנה שאחרי הקרדיטים<em>ביסט מופיע</em></span></label>
+      </div>
+    </div>
+    <div class="bubble wake" style="margin-top:24px"><p><strong>חוק הספה:</strong> מותר להירדם רק במהלך "ת'ור: העולם האפל". בכל סרט אחר מישהו יעיר אותך.</p></div>
+  </div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section id="quiz" data-wake>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">פרק 9 · מבחן גמר</span>
+      <h2>האם אוסנת מוכנה לדומסדיי?</h2>
+    </div>
+    <div class="quiz" id="quiz-box"></div>
+    <p class="score" id="score" style="margin-top:20px"></p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap prose">
+    <p>נבנה באהבה לאוסנת, כדי שתבוא לקולנוע מוכנה. התוכן מבוסס על מה שקרה בפועל בסרטים ובסדרות ועל מה שמארוול הודיעה רשמית, בלי ניחושים ושמועות. התמונות מוויקיפדיה.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <b id="toast-title">אוסנת?</b>
+  <p id="toast-text"></p>
+  <button type="button" id="toast-btn">אני ערה, באמת!</button>
+</div>
+
+<script>
+/* ---------- countdown ---------- */
+(function(){
+  var target = new Date("2026-12-18T00:00:00+02:00").getTime();
+  function tick(){
+    var d = Math.max(0, target - Date.now());
+    var days = Math.floor(d/864e5), h = Math.floor(d%864e5/36e5), m = Math.floor(d%36e5/6e4);
+    document.getElementById("cd-d").textContent = days;
+    document.getElementById("cd-h").textContent = h;
+    document.getElementById("cd-m").textContent = m;
+  }
+  tick(); setInterval(tick, 30000);
+})();
+
+/* ---------- images from Wikipedia (page images, any license) ---------- */
+(function(){
+  var els = Array.prototype.slice.call(document.querySelectorAll("[data-wiki]"));
+  els.forEach(function(el){
+    var alt = el.closest(".card,.person");
+    var label = alt ? (alt.querySelector("h4,b") || {}).textContent : el.dataset.wiki;
+    el.innerHTML = '<div class="ph">' + (label || el.dataset.wiki) + '</div>';
+  });
+  function put(e, src){
+    var img = new Image();
+    img.alt = e.dataset.wiki; img.referrerPolicy = "no-referrer"; img.decoding = "async";
+    img.style.position = "absolute"; img.style.inset = "0";
+    img.onerror = function(){ img.remove(); };
+    img.onload = function(){ if (img.naturalWidth > img.naturalHeight * 1.15 && !e.closest(".person")) { img.style.objectFit = "contain"; img.style.background = "#1C1936"; } };
+    img.src = src;
+    e.appendChild(img);
+  }
+  var local = window.LOCAL_IMAGES;
+  if (local) { els.forEach(function(e){ if (local[e.dataset.wiki]) put(e, local[e.dataset.wiki]); }); return; }
+  fetch("images/manifest.json").then(function(r){ if(!r.ok) throw 0; return r.json(); })
+    .then(function(m){ els.forEach(function(e){ if (m[e.dataset.wiki]) put(e, m[e.dataset.wiki]); }); })
+    .catch(fromWikipedia);
+  function fromWikipedia(){
+  var titles = Array.from(new Set(els.map(function(e){return e.dataset.wiki;})));
+  var chunks = [];
+  for (var i=0;i<titles.length;i+=45) chunks.push(titles.slice(i,i+45));
+  chunks.forEach(function(chunk){
+    var url = "https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=480&pilicense=any&titles=" + encodeURIComponent(chunk.join("|"));
+    fetch(url).then(function(r){return r.json();}).then(function(data){
+      var q = data.query || {}, map = {};
+      chunk.forEach(function(t){ map[t] = t; });
+      (q.normalized||[]).forEach(function(n){ Object.keys(map).forEach(function(k){ if(map[k]===n.from) map[k]=n.to; }); });
+      (q.redirects||[]).forEach(function(n){ Object.keys(map).forEach(function(k){ if(map[k]===n.from) map[k]=n.to; }); });
+      var byTitle = {};
+      Object.values(q.pages||{}).forEach(function(p){ if(p.thumbnail) byTitle[p.title] = p.thumbnail.source; });
+      chunk.forEach(function(t){
+        var src = byTitle[map[t]];
+        if(!src) return;
+        els.filter(function(e){return e.dataset.wiki===t;}).forEach(function(e){ put(e, src); });
+      });
+    }).catch(function(){});
+  });
+  }
+})();
+
+/* ---------- watch plan (local only) ---------- */
+(function(){
+  var boxes = Array.prototype.slice.call(document.querySelectorAll("#plan-lists input"));
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem("osnat-plan") || "{}"); } catch(e){}
+  function upd(){
+    var n = boxes.filter(function(b){return b.checked;}).length;
+    document.getElementById("prog").style.width = (n/boxes.length*100) + "%";
+    var msg = n + " מתוך " + boxes.length;
+    if (n === boxes.length) msg += " · את מוכנה! תאנוס היה גאה (בערך)";
+    else if (n >= 8) msg += " · כמעט שם!";
+    document.getElementById("prog-txt").textContent = msg;
+  }
+  boxes.forEach(function(b){
+    if (saved[b.id]) b.checked = true;
+    b.addEventListener("change", function(){
+      saved[b.id] = b.checked;
+      try { localStorage.setItem("osnat-plan", JSON.stringify(saved)); } catch(e){}
+      upd();
+    });
+  });
+  upd();
+})();
+
+/* ---------- quiz ---------- */
+(function(){
+  var Q = [
+    ["מי ניקש באצבעות כדי להעלים חצי מהיקום?", ["תאנוס","לוקי","דוקטור דום"], 0, "תאנוס, ב\"מלחמת האינסוף\"."],
+    ["מי ניקש בסוף ומת כדי להציל את כולם?", ["קפטן אמריקה","טוני סטארק","האלק"], 1, "טוני סטארק. \"אני איירון מן\"."],
+    ["מה עשה סטיב רוג'רס בסוף \"סוף המשחק\"?", ["מת בקרב","נשאר בעבר עם פגי","הפך לנשיא"], 1, "הוא חזר בזמן ונשאר לחיות עם פגי קרטר."],
+    ["מי קפטן אמריקה היום?", ["בקי בארנס","סאם וילסון","ג'ון ווקר"], 1, "סאם וילסון, הפלקון לשעבר."],
+    ["איך קוראים ליקום הראשי של ה-MCU?", ["Earth-616","Earth-828","Earth-838"], 0, "616. ארבעת המופלאים באים מ-828."],
+    ["למה אף אחד לא זוכר את פיטר פארקר?", ["הוא עבר דירה","כישוף של דוקטור סטריינג'","הסנאפ"], 1, "בסוף \"אין דרך הביתה\" סטריינג' גרם לכל העולם לשכוח אותו."],
+    ["מי משחק את דוקטור דום?", ["רוברט דאוני ג'וניור","פדרו פסקל","כריס אוונס"], 0, "רוברט דאוני ג'וניור, שגילם בעבר את איירון מן."],
+    ["מה קורה כששני יקומים מתנגשים (Incursion)?", ["הם מתאחדים","שניהם נהרסים","כלום"], 1, "שניהם נהרסים. הוסבר ב\"דוקטור סטריינג' 2\"."],
+    ["מי מחזיק את עץ היקומים בסוף הזמן?", ["לוקי","וונדה","ה-TVA"], 0, "לוקי, בסוף העונה השנייה של הסדרה."],
+    ["מה אסור לעשות כשנגמר סרט של מארוול?", ["לאכול פופקורן","לקום לפני הסצנות שאחרי הקרדיטים","לבכות"], 1, "תמיד מחכים לסצנות שבסוף."]
+  ];
+  var box = document.getElementById("quiz-box"), done = 0, right = 0;
+  Q.forEach(function(q, qi){
+    var d = document.createElement("div"); d.className = "q";
+    d.innerHTML = "<b>" + (qi+1) + ". " + q[0] + "</b><div class='opts'></div><p class='why' hidden></p>";
+    var opts = d.querySelector(".opts");
+    q[1].forEach(function(o, oi){
+      var b = document.createElement("button"); b.type = "button"; b.textContent = o; b.id = "q"+qi+"o"+oi;
+      b.addEventListener("click", function(){
+        var all = opts.querySelectorAll("button");
+        all.forEach(function(x){ x.disabled = true; });
+        all[q[2]].classList.add("right");
+        if (oi !== q[2]) b.classList.add("wrong"); else right++;
+        var w = d.querySelector(".why"); w.textContent = q[3]; w.hidden = false;
+        done++;
+        if (done === Q.length) {
+          var s = document.getElementById("score");
+          s.textContent = right + "/" + Q.length + " · " + (right >= 9 ? "אוסנת, את מוכנה לגמרי. נתראה בקולנוע!" : right >= 6 ? "יפה מאוד! עוד סרט או שניים מהרשימה ואת שם." : "לא נורא, גם ת'ור לא הבין הכול בפעם הראשונה. נסי שוב אחרי עוד קצת צפייה.");
+        }
+      });
+      opts.appendChild(b);
+    });
+    box.appendChild(d);
+  });
+})();
+
+/* ---------- wake-up toasts ---------- */
+(function(){
+  var msgs = [
+    ["אוסנת? את ערה?", "עברנו כבר כמה פרקים. תמצמצי פעמיים אם את עדיין איתנו."],
+    ["התעוררי, אוסנת!", "תאנוס לא ישן, אז גם את לא."],
+    ["בדיקת דופק", "אם הראש נופל על הכרית, קומי לשתות מים. המולטיברס מחכה."],
+    ["אוסנת!!!", "לוקי מחזיק את כל היקומים לבד. הכי פחות שאפשר זה להישאר ערה."],
+    ["רגע, את ערה?", "דום כבר בדרך. נשאר עוד קצת וסיימנו."]
+  ];
+  var t = document.getElementById("toast"), seen = 0, shown = 0, last = 0, timer = null;
+  function show(i){
+    if (Date.now() - last < 25000) return;
+    last = Date.now();
+    var m = msgs[i % msgs.length];
+    document.getElementById("toast-title").textContent = m[0];
+    document.getElementById("toast-text").textContent = m[1];
+    t.classList.add("show");
+    clearTimeout(timer); timer = setTimeout(function(){ t.classList.remove("show"); }, 9000);
+  }
+  document.getElementById("toast-btn").addEventListener("click", function(){ t.classList.remove("show"); });
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting && !e.target.dataset.seen) {
+          e.target.dataset.seen = "1"; seen++;
+          if (seen > 1 && seen % 2 === 0) show(shown++);
+        }
+      });
+    }, {threshold: .25});
+    document.querySelectorAll("[data-wake]").forEach(function(s){ io.observe(s); });
+  }
+  var idle;
+  function resetIdle(){ clearTimeout(idle); idle = setTimeout(function(){ show(shown++); }, 90000); }
+  ["scroll","click","keydown","touchstart"].forEach(function(ev){ window.addEventListener(ev, resetIdle, {passive:true}); });
+  resetIdle();
+})();
+</script>
+</body>
+</html>
