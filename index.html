@@ -11,26 +11,17 @@
 <style>
 /* Layout: comic-book "study notebook" - one reading column, poster shelves that scroll sideways, sticky chapter nav */
 :root{
-  --bg:#F4F3FA; --paper:#FFFFFF; --ink:#1C1936; --muted:#5D5A7A; --line:#DCD9EC;
+  --bg:#FFFFFF; --paper:#FFFFFF; --ink:#1C1936; --muted:#5D5A7A; --line:#DCD9EC;
   --red:#D9304A; --yellow:#FFC23D; --doom:#2C7A57; --blue:#3B5BDB; --soft:#ECEAF7;
   --shadow:4px 4px 0 var(--ink);
   --f-display:"Secular One","Rubik",system-ui,sans-serif;
   --f-body:"Rubik",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
   color-scheme:light;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#14122A; --paper:#1F1C3A; --ink:#F1EFFF; --muted:#ADA9D0; --line:#36325C;
-  --red:#FF5C73; --yellow:#FFCE5C; --doom:#4CC08C; --blue:#7C95FF; --soft:#272350;
-  --shadow:4px 4px 0 #000; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#14122A; --paper:#1F1C3A; --ink:#F1EFFF; --muted:#ADA9D0; --line:#36325C;
-  --red:#FF5C73; --yellow:#FFCE5C; --doom:#4CC08C; --blue:#7C95FF; --soft:#272350;
-  --shadow:4px 4px 0 #000; color-scheme:dark}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.7;
-  background-image:radial-gradient(var(--line) 1px,transparent 1.2px);background-size:18px 18px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.7}
 img{max-width:100%}
 h1,h2,h3{font-family:var(--f-display);font-weight:400;line-height:1.2;text-wrap:balance;margin:0}
 h2{font-size:clamp(1.8rem,4.5vw,2.6rem)}
